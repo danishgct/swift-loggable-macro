@@ -18,10 +18,14 @@ func farewell(name: String) -> String {
 
 let _ = greet(name: "Custom Loggable Macro")
 // Output
-// Entering greet(name:)
-// Exiting greet(name:)
+// Entering function: greet
+// Parameter 1 Name: name = Custom Loggable Macro : of type : String
+// Return value: Hello, Custom Loggable Macro!
+// Exiting function: greet
 
 let _ = farewell(name: "Custom Loggable Macro")
 // Output
-// [CUSTOM LOG] Entering farewell(name:)
-// [CUSTOM LOG] Exiting farewell(name:)
+// [CUSTOM LOG] Entering function: farewell
+// [CUSTOM LOG] Parameter 1 Name: name = Custom Loggable Macro : of type : String
+// [CUSTOM LOG] Return value: Goodbye, Custom Loggable Macro!
+// [CUSTOM LOG] Exiting function: farewell

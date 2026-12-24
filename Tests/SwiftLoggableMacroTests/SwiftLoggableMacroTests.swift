@@ -49,11 +49,11 @@ final class SwiftLoggableMacroTests: XCTestCase {
                 defer {
                     print("Exiting function: add")
                 }
-                let result = ({
+                let __macro_local_6resultfMu_ = { () -> Int in
                     return a + b
-                })()
-                print("Return value: \\(result)")
-                return result
+                }()
+                print("Return value: \\(__macro_local_6resultfMu_)")
+                return __macro_local_6resultfMu_
             }
             """,
             macros: testMacros
@@ -77,11 +77,11 @@ final class SwiftLoggableMacroTests: XCTestCase {
                 defer {
                     MyLogger.log("Exiting function: subtract")
                 }
-                let result = ({
+                let __macro_local_6resultfMu_ = { () -> Int in
                     return a - b
-                })()
-                MyLogger.log("Return value: \\(result)")
-                return result
+                }()
+                MyLogger.log("Return value: \\(__macro_local_6resultfMu_)")
+                return __macro_local_6resultfMu_
             }
             """,
             macros: testMacros
@@ -103,13 +103,88 @@ final class SwiftLoggableMacroTests: XCTestCase {
                 defer {
                     print("Exiting function: doSomething")
                 }
-                let result = ({
+                let __macro_local_6resultfMu_ = { () -> String in
                     return "Done"
-                })()
-                print("Return value: \\(result)")
-                return result
+                }()
+                print("Return value: \\(__macro_local_6resultfMu_)")
+                return __macro_local_6resultfMu_
             }
             """,
+            macros: testMacros
+        )
+    }
+
+    // Test case for a closure logger, which is bound to a local constant
+    func testMacroWithClosureLogger() {
+        assertMacroExpansion(
+            """
+            @loggable(logger: { print("LOG: \\($0)") })
+            func run(for name: String?) {
+                work()
+            }
+            """,
+            expandedSource: """
+            func run(for name: String?) {
+                let __macro_local_6loggerfMu_: (String) -> Void = {
+                    print("LOG: \\($0)")
+                }
+                __macro_local_6loggerfMu_("Entering function: run")
+                __macro_local_6loggerfMu_("Parameter 1 Name: name = \\(String(describing: name)) : of type : String?")
+                defer {
+                    __macro_local_6loggerfMu_("Exiting function: run")
+                }
+                work()
+            }
+            """,
+            macros: testMacros
+        )
+    }
+
+    // Test case for the effects of the original function being repeated on the closure
+    func testMacroOnAsyncThrowingFunction() {
+        assertMacroExpansion(
+            """
+            @loggable
+            func load() async throws(LoadError) -> Int {
+                try await fetch()
+            }
+            """,
+            expandedSource: """
+            func load() async throws(LoadError) -> Int {
+                print("Entering function: load")
+                defer {
+                    print("Exiting function: load")
+                }
+                let __macro_local_6resultfMu_ = try await { () async throws(LoadError) -> Int in
+                    try await fetch()
+                }()
+                print("Return value: \\(__macro_local_6resultfMu_)")
+                return __macro_local_6resultfMu_
+            }
+            """,
+            macros: testMacros
+        )
+    }
+
+    // Test case for a declaration that isn't a function
+    func testMacroOnInitializerIsRejected() {
+        assertMacroExpansion(
+            """
+            struct Value {
+                @loggable
+                init() {
+                }
+            }
+            """,
+            expandedSource: """
+            struct Value {
+                init() {
+                }
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(message: "@loggable can only be applied to functions", line: 2, column: 5)
+            ],
             macros: testMacros
         )
     }
